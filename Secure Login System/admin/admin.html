@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin - Locked Accounts</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <main class="container">
+    <section id="login-section" class="card">
+      <h2>Admin Login</h2>
+      <form id="login-form">
+        <label>Username
+          <input id="admin-name" type="text" required autocomplete="username" />
+        </label>
+        <label>Password
+          <input id="admin-pass" type="password" required autocomplete="current-password" />
+        </label>
+        <button type="submit">Login</button>
+        <p id="login-msg" class="muted"></p>
+      </form>
+    </section>
+
+    <section id="dashboard-section" class="card hidden">
+      <header>
+        <h2>Locked Accounts</h2>
+        <button id="logout-btn" class="link">Logout</button>
+      </header>
+      <div id="table-wrap"></div>
+    </section>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Registration</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap');
+
+        :root {
+            --bg-color: #1a1a2e; /* Dark Blue Background */
+            --card-bg-color: #2e2e42; /* Slightly Lighter Card */
+            --text-color: #f0f0f0;
+            --primary-color: #bb86fc; /* Purple Accent */
+            --secondary-color: #03dac6; /* Teal Button */
+            --border-color: #44445a;
+            --error-color: #cf6679;
+            --success-color: #4caf50;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .auth-card {
+            background-color: var(--card-bg-color);
+            padding: 40px;
+            border-radius: 16px; /* Larger radius */
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            border-top: 5px solid var(--primary-color); /* Highlight bar */
+        }
+
+        .auth-card h2 {
+            margin-top: 0;
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--primary-color);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: #3a3a5a;
+            color: var(--text-color);
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--secondary-color);
+            color: var(--bg-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            box-shadow: 0 4px 15px rgba(3, 218, 198, 0.3);
+        }
+
+        .btn:hover {
+            background-color: #018786;
+        }
+
+        .message {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .message.success {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .message.error {
+            background-color: rgba(207, 102, 121, 0.2);
+            color: var(--error-color);
+            border: 1px solid var(--error-color);
+        }
+        
+        .link {
+            margin-top: 20px;
+            display: block;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+        
+        .link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-card">
+        <h2>🚀 Create Account</h2>
+        <form id="registerForm">
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn" id="registerBtn">Register</button>
+        </form>
+        <div id="message" class="message"></div>
+        <a href="login.html" class="link">Already have an account? Login here.</a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const registerForm = document.getElementById('registerForm');
+            const messageElement = document.getElementById('message');
+            const backendBaseUrl = 'http://127.0.0.1:5000';
+
+            const showMessage = (text, type) => {
+                messageElement.textContent = text;
+                messageElement.className = `message ${type}`;
+                messageElement.style.display = 'block';
+            };
+
+            registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                showMessage('', '');
+
+                try {
+                    const response = await fetch(`${backendBaseUrl}/register`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password }),
+                    });
+                    
+                    const data = await response.json();
+
+                    if (response.ok) {
+                        // On successful registration...
+                        showMessage(data.message + " Redirecting to login...", 'success');
+                        registerForm.reset(); 
+                        
+                        // Redirect to the login page after a short delay
+                        setTimeout(() => {
+                            window.location.href = 'login.html'; 
+                        }, 1500); 
+                        
+                    } else {
+                        // Show error messages from the server (e.g., "Username already exists")
+                        showMessage(data.message || 'Registration failed.', 'error');
+                    }
+                } catch (error) {
+                    showMessage('Cannot connect to the backend server. Ensure the Python server is running.', 'error');
+                    console.error('Network or client-side error:', error);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "alice": {
+    "failed_attempts": 3,
+    "lock_level": "perm_locked",
+    "lockout_until": 1762282470,
+    "lock_reason": "Too many failed logins"
+  },
+  "bob": {
+    "failed_attempts": 2,
+    "lock_level": "temp_locked",
+    "lockout_until": 1762282590,
+    "lock_reason": "Suspicious activity"
+  }
+}

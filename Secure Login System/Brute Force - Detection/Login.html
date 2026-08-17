@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Secure Login System</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --bg-color: #0b0c20;
+            --card-bg-color: #141533;
+            --text-color: #e0e0e0;
+            --primary-color: #6c63ff;
+            --secondary-color: #03dac6;
+            --border-color: #2b2b4a;
+            --glow-color: rgba(108, 99, 255, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #0e122e, #06091f);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            overflow: hidden;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: var(--primary-color);
+            filter: blur(140px);
+            opacity: 0.15;
+            animation: float 9s ease-in-out infinite alternate;
+        }
+        body::before { width: 300px; height: 300px; top: -100px; left: -100px; }
+        body::after { width: 300px; height: 300px; bottom: -100px; right: -100px; animation-delay: 2s; }
+
+        @keyframes float {
+            from { transform: translateY(0); }
+            to { transform: translateY(30px); }
+        }
+
+        .card {
+            width: 420px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 0 25px rgba(108,99,255,0.15);
+            animation: fadeIn 1s ease-in-out;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand { text-align: center; margin-bottom: 20px; }
+
+        .logo {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 22px;
+            margin: 0 auto 14px auto;
+            box-shadow: 0 0 20px var(--glow-color);
+        }
+
+        h1 { font-size: 20px; font-weight: 700; color: var(--primary-color); }
+        h2 { margin-top: 10px; font-size: 14px; color: #aab2f3; font-weight: 500; }
+
+        label { display: block; margin-top: 16px; font-size: 13px; color: #bfc6e6; }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 12px 14px;
+            margin-top: 8px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-color);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 10px var(--glow-color);
+            outline: none;
+        }
+
+        .actions { margin-top: 22px; display: flex; gap: 12px; }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+        }
+
+        .btn.primary {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 0 10px var(--glow-color);
+        }
+        .btn.primary:hover { transform: scale(1.03); box-shadow: 0 0 20px var(--glow-color); }
+
+        .btn.ghost {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #d0d0d0;
+        }
+        .btn.ghost:hover { background: rgba(255,255,255,0.05); }
+
+        .msg { margin-top: 14px; font-size: 13px; padding: 10px; border-radius: 8px; text-align: center; }
+        .msg.success { background: rgba(46, 204, 113, 0.1); color: #b0f1c2; }
+        .msg.error { background: rgba(231, 76, 60, 0.1); color: #ffb6b9; }
+
+        .muted { margin-top: 14px; font-size: 13px; color: #9aa3c7; text-align: center; }
+
+        footer.small { margin-top: 24px; text-align: center; color: #8e98c6; font-size: 13px; }
+        footer.small a { color: var(--secondary-color); text-decoration: none; font-weight: 600; transition: color 0.3s ease; }
+        footer.small a:hover { color: var(--primary-color); text-decoration: underline; }
+
+        @media (max-width: 520px) { .card { width: 100%; padding: 22px; } }
+
+        /* =========================
+           New: only dim the card visually (no pointer-events)
+           and disable ONLY the form controls via .perm-locked-form
+           ========================= */
+      /* Visual dim only (no pointer-events blocking) */
+.disabled {
+  opacity: 1;
+}
+
+/* TEMP: used for temporary lock only — disables controls when countdown is active */
+.perm-locked-form input,
+.perm-locked-form button {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* PERMANENT lock visual (DO NOT disable inputs) */
+.perm-locked-visual {
+  opacity: 0.6;
+}
+    </style>
+</head>
+<body>
+    <div class="card" role="main" id="loginCard">
+        <div class="brand">
+            <div class="logo">SL</div>
+            <h1>Welcome to the Secure Login System</h1>
+            <h2>with Brute Force Protection</h2>
+        </div>
+
+        <!-- Note: we will add/remove class "perm-locked-form" on this form to disable its controls -->
+        <form id="loginForm" aria-label="Login form" onsubmit="return false;">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" autocomplete="username" placeholder="Enter your username" required>
+
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+
+            <div class="actions">
+                <button id="loginBtn" class="btn primary" type="submit">Sign in</button>
+                <button id="regBtn" class="btn ghost" type="button" onclick="window.location.href='register.html'">Register</button>
+            </div>
+        </form>
+
+        <div id="message" class="muted" aria-live="polite">Don't have an account? Register above.</div>
+
+        <footer class="small">
+            <!-- keep admin link clickable even when form is disabled -->
+            <a id="adminLink" href="admin\admin.html">👑 Admin Login</a>
+        </footer>
+    </div>
+
+    <script>
+        // Use relative path so the frontend works when served by Flask
+        const backendLoginPath = '/login';
+
+        function showMessage(text, type) {
+            const el = document.getElementById('message');
+            if (!el) return;
+            el.className = type ? ('msg ' + type) : 'muted';
+            el.textContent = text;
+        }
+
+        let countdownInterval = null;
+        function startCountdown(untilTimestamp, message) {
+            clearInterval(countdownInterval);
+            const el = document.getElementById('message');
+            function compute() {
+                const now = Math.floor(Date.now() / 1000);
+                let until = Number(untilTimestamp) || 0;
+
+                if (!until && typeof untilTimestamp === 'string') {
+                    const parsed = Date.parse(untilTimestamp);
+                    if (!isNaN(parsed)) until = Math.floor(parsed / 1000);
+                }
+
+                if (!until) {
+                    el.className = 'msg error';
+                    el.textContent = message || 'Account locked. Try again later.';
+                    return;
+                }
+
+                let rem = until - now;
+                if (rem <= 0) {
+                    clearInterval(countdownInterval);
+                    el.className = 'muted';
+                    el.textContent = 'You can try signing in again.';
+                    // re-enable inputs if they were temporarily disabled by countdown UI
+                    // (do not re-enable if permanently disabled)
+                    const loginBtn = document.getElementById('loginBtn');
+                    const usernameInput = document.getElementById('username');
+                    const passwordInput = document.getElementById('password');
+                    if (loginBtn && !loginBtn.dataset.permLocked) { loginBtn.disabled = false; loginBtn.textContent = 'Sign in'; }
+                    if (usernameInput && !usernameInput.dataset.permLocked) { usernameInput.disabled = false; }
+                    if (passwordInput && !passwordInput.dataset.permLocked) { passwordInput.disabled = false; }
+
+                    // Remove the form-level disable class if present (temp lock expired — final chance handled server-side)
+                    const loginForm = document.getElementById('loginForm');
+                    if (loginForm && loginForm.classList.contains('perm-locked-form')) {
+                        // Only remove if it was set by temp-lock countdown (it won't be if perm-locked)
+                        loginForm.classList.remove('perm-locked-form');
+                    }
+                    return;
+                }
+                const m = Math.floor(rem / 60), s = Math.floor(rem % 60);
+                el.className = 'msg error';
+                el.textContent = `Account locked. Try again in ${m}m ${s.toString().padStart(2,'0')}s.`;
+            }
+            compute();
+            countdownInterval = setInterval(compute, 1000);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('loginForm');
+            const loginBtn = document.getElementById('loginBtn');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const loginCard = document.getElementById('loginCard');
+
+         function disableFormForPermanentLock(message) {
+    // show permanent-lock message but DO NOT disable inputs/buttons
+    showMessage(message || 'your account has been permently locked', 'error');
+
+    // visual dim the card (no pointer-events change)
+    if (loginCard) loginCard.classList.add('disabled');
+
+    // Add a visual-only class to the form so it's obvious (but not interactive-blocking)
+    const loginForm = document.getElementById('loginForm');
+    if (loginForm) {
+        // Remove temp lock class if present
+        loginForm.classList.remove('perm-locked-form');
+        // Add a visual-only class for styling; does NOT disable inputs
+        loginForm.classList.add('perm-locked-visual');
+    }
+
+    // Do not set dataset.permLocked on loginBtn/inputs — keep them usable
+    if (loginBtn) {
+        // keep the text as an indicator but keep it clickable
+        loginBtn.textContent = 'Permanently locked (click allowed)';
+        // ensure it remains enabled so user can retry if they want
+        loginBtn.disabled = false;
+    }
+    if (usernameInput) usernameInput.disabled = false;
+    if (passwordInput) passwordInput.disabled = false;
+
+    // Ensure admin link remains clickable
+    const adminLink = document.getElementById('adminLink');
+    if (adminLink) {
+        adminLink.style.pointerEvents = 'auto';
+        adminLink.style.zIndex = '9999';
+    }
+}
+
+
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                // Prevent action if already perm-locked
+                if (loginBtn && loginBtn.dataset.permLocked) return;
+
+                if (loginBtn) { loginBtn.disabled = true; loginBtn.textContent = 'Signing in...'; }
+                showMessage('Authenticating...', null);
+
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value;
+
+                if (!username || !password) {
+                    showMessage('Please enter username and password.', 'error');
+                    if (loginBtn) { loginBtn.disabled = false; loginBtn.textContent = 'Sign in'; }
+                    return;
+                }
+
+                try {
+                    const response = await fetch(backendLoginPath, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password }),
+                    });
+
+                    let data = {};
+                    try { data = await response.json(); } catch (err) { data = {}; }
+
+                    if (response.ok) {
+                        // 200: login success
+                        showMessage(data.message || 'Login successful!', 'success');
+                        try {
+                            const userObj = { username };
+                            localStorage.setItem('user', JSON.stringify(userObj));
+                        } catch (e) { console.warn('localStorage write failed', e); }
+                        // Redirect
+                        window.location.href = '/profile.html';
+                        return;
+                    }
+
+                    // 429 = temporary lock
+                    if (response.status === 429) {
+                        if (data.lockout_until) {
+                            // temporarily disable inputs while countdown runs
+                            if (loginBtn && !loginBtn.dataset.permLocked) { loginBtn.disabled = true; loginBtn.textContent = 'Locked'; }
+                            if (usernameInput && !usernameInput.dataset.permLocked) usernameInput.disabled = true;
+                            if (passwordInput && !passwordInput.dataset.permLocked) passwordInput.disabled = true;
+
+                            // Add the form-level disable class so inputs/buttons are visually & functionally disabled
+                            if (form) form.classList.add('perm-locked-form');
+
+                            startCountdown(data.lockout_until, data.message);
+                        } else {
+                            showMessage(data.message || 'Account temporarily locked.', 'error');
+                        }
+                        return;
+                    }
+
+                    // 423 = permanent lock (handled specially)
+                    if (response.status === 423) {
+                        const msg = data.message || 'your account has been permently locked';
+                        // If server gave a lockout time (timestamp), we can show it
+                        let extra = '';
+                        if (data.lockout_until) {
+                            const t = Number(data.lockout_until) || 0;
+                            if (t > 0) {
+                                const dt = new Date(t * 1000);
+                                if (!isNaN(dt.getTime())) extra = ` Locked at ${dt.toLocaleString()}.`;
+                            }
+                        }
+                        disableFormForPermanentLock(msg + extra);
+                        return;
+                    }
+
+                    // 401 or 400 = invalid creds or bad request
+                    if (response.status === 401 || response.status === 400) {
+                        showMessage(data.message || 'Invalid username or password.', 'error');
+                        return;
+                    }
+
+                    // Other server error
+                    showMessage(data.message || 'An unexpected server error occurred.', 'error');
+
+                } catch (error) {
+                    showMessage('Cannot connect to the backend server. Ensure the Python server is running.', 'error');
+                    console.error('Network or client-side error:', error);
+                } finally {
+                    // Only re-enable if not perm-locked and not currently in temp-lock state
+                    if (loginBtn && !loginBtn.dataset.permLocked) {
+                        loginBtn.disabled = false;
+                        loginBtn.textContent = 'Sign in';
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
